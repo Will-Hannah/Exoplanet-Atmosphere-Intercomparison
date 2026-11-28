@@ -23,6 +23,8 @@ I have also started work with the PHOTOCHEM model (yet to be added to this repos
 
 ## Repository Structure
 
+```
+
 ├── ATMO
 │   ├── hd-189b
 │   │   ├── output
@@ -242,4 +244,4 @@ I have also started work with the PHOTOCHEM model (yet to be added to this repos
 │       │   └── wasp39b_SNCHO2.png
 │       └── vulcan_cfg_WASP39b.py
 └── README.md
-
+```
