@@ -1,3 +1,40 @@
+"""
+read_all.py
+
+This script reads outputs for a P-T profile and chemical abundances for various one-dimensional
+Exoplanet atmospheric models and plots them together for direct comparison.
+
+Supported models:
+
+ATMO
+VULCAN
+FRECKLL
+PACT
+Photochem (plot_abundances only)
+
+Functions:
+
+plot_pt
+    - Plots the pressure-temperature profiles for ATMO, VULCAN, PACT, and FRECKLL
+
+plot_abundances
+    - Plots the chemical abundances for any combination of the 5 supported models
+
+outputs:
+
+each function outputs a PNG image named after the plot's title.
+
+Example input:
+
+import read_all as ra
+
+ra.plot_abundances(
+atmo_file='../run/hd-189b/hd189b_chem_neq.ncdf', vulcan_file=None, photochem_file='hd189b.txt',pact_file=None, 
+tit="HD189b ATMO and PHOTOCHEM", species=("H2O", "CO", "S2", "CH4", "H2S", "NH3", "H")
+)
+
+"""
+
 import os
 import pickle
 import numpy as np
@@ -6,14 +43,11 @@ import matplotlib as mpl
 from netCDF4 import Dataset
 from matplotlib.lines import Line2D
 
-# This script reads outputs for a P-T profile and chemical abundances from ATMO, VULCAN, PACT, and FRECKLL
-# and plots them together for easier comparison.
-
 # Plots P-T profiles for ATMO, VULCAN, PACT, and FRECKLL
 
 def plot_pt(atmo_file, vulcan_file, pact_file, freckll_file, tit = 'HD209 P-T'):
 
-    linewidth = 1.2
+    linewidth = 2.5
 
     linestyles = ['-', '--', '-.', ':']
     files = [atmo_file, vulcan_file, pact_file, freckll_file]
@@ -84,11 +118,13 @@ def plot_pt(atmo_file, vulcan_file, pact_file, freckll_file, tit = 'HD209 P-T'):
 
 
 
-# Plots chemical abundances for ATMO, VULCAN, PACT, and FRECKLL
+# Plots chemical abundances for ATMO, VULCAN, PACT, FRECKLL, and Photochem
 
-def plot_abundances(atmo_file, vulcan_file, pact_file, freckll_file, tit = 'HD 209 Chemical Kinetics', species = ['H2O', 'H', 'CO', 'CH4', 'NH3', 'H2', 'He']):
+def plot_abundances(atmo_file = None, vulcan_file = None, pact_file = None, freckll_file = None, photochem_file = None, tit = 'HD 209 Chemical Kinetics', species = ['H2O', 'H', 'CO', 'CH4', 'NH3', 'H2', 'He']):
 
-    linewidth = 1.2
+    photochem_linestyle = (0, (6, 2, 1.5, 2, 1.5, 2)) # dash, dot, dot    
+    
+    linewidth = 2.5
     freckll_time_index = -1
     pact_log10 = True
 
@@ -108,49 +144,71 @@ def plot_abundances(atmo_file, vulcan_file, pact_file, freckll_file, tit = 'HD 2
     
     species = list(species)
 
-    # read ATMO
-    nc_atmo = Dataset(atmo_file, 'r')
-    ab_atmo = np.array(nc_atmo.variables['abundances'][:, :])
-    p_atmo = np.array(nc_atmo.variables['pressure'][:]) / 1e6 # convert pressure to bar
-    molenames = nc_atmo.variables['molname'][:, :]
-    nc_atmo.close()
+    # each model's species lookups are empty so a model that isn't given plots nothing
+    atmo_idx = {}
+    vul_idx = {}
+    freckll_idx = {}
+    pact_abundances = {}
+    photochem_abundances = {}
 
-    atmo_idx = {decode(molenames[i]): i for i in range(molenames.shape[0])}
+    # read ATMO
+    if atmo_file is not None:
+        nc_atmo = Dataset(atmo_file, 'r')
+        ab_atmo = np.array(nc_atmo.variables['abundances'][:, :])
+        p_atmo = np.array(nc_atmo.variables['pressure'][:]) / 1e6 # convert pressure to bar
+        molenames = nc_atmo.variables['molname'][:, :]
+        nc_atmo.close()
+
+        atmo_idx = {decode(molenames[i]): i for i in range(molenames.shape[0])}
 
     # read VULCAN
-    with open(vulcan_file, 'rb') as f:
-        vulcan_data = pickle.load(f)
-    ymix = np.array(vulcan_data['variable']['ymix'])
-    p_vul = np.array(vulcan_data['atm']['pco']) / 1e6 # convert pressure to bar
-    vul_idx = {m: i for i, m in enumerate(vulcan_data['variable']['species'])}
+    if vulcan_file is not None:
+        with open(vulcan_file, 'rb') as f:
+            vulcan_data = pickle.load(f)
+        ymix = np.array(vulcan_data['variable']['ymix'])
+        p_vul = np.array(vulcan_data['atm']['pco']) / 1e6 # convert pressure to bar
+        vul_idx = {m: i for i, m in enumerate(vulcan_data['variable']['species'])}
 
     # read PACT
-    with open(pact_file, 'r') as fh:
-        lines = fh.readlines()
+    if pact_file is not None:
+        with open(pact_file, 'r') as fh:
+            lines = fh.readlines()
 
-    # commenting lines that start with !
-    header_idx = next(i for i, line in enumerate(lines) if not line.startswith('!'))
-    columns = lines[header_idx].split()
-    arr = np.loadtxt(pact_file, comments='!', skiprows=header_idx+1)
-    col_idx = {name: i for i, name in enumerate(columns)}
-    p_pact = arr[:, col_idx['pressure[bar]']]
-    meta_cols = {'height[km]', 'pressure[bar]', 'temperature[K]'}
-    pact_abundances = {}
-    for sp in [c for c in columns if c not in meta_cols]:
-        vals = arr[:, col_idx[sp] ]
-        pact_abundances[sp] = 10**vals if pact_log10 else vals
+        # commenting lines that start with !
+        header_idx = next(i for i, line in enumerate(lines) if not line.startswith('!'))
+        columns = lines[header_idx].split()
+        arr = np.loadtxt(pact_file, comments='!', skiprows=header_idx+1)
+        col_idx = {name: i for i, name in enumerate(columns)}
+        p_pact = arr[:, col_idx['pressure[bar]']]
+        meta_cols = {'height[km]', 'pressure[bar]', 'temperature[K]'}
+        for sp in [c for c in columns if c not in meta_cols]:
+            vals = arr[:, col_idx[sp] ]
+            pact_abundances[sp] = 10**vals if pact_log10 else vals
 
     # read FRECKLL
-    nc_freckll = Dataset(freckll_file, 'r')
-    p_freckll = np.array(nc_freckll.variables['pressure'][:], dtype=float) 
-    freckll_vmrs = np.array(nc_freckll.variables['vmrs'][freckll_time_index, :, :], dtype=float)
-    freckll_species = decode_species(nc_freckll.variables['species_formula'][:])
-    nc_freckll.close()
+    if freckll_file is not None:
+        nc_freckll = Dataset(freckll_file, 'r')
+        p_freckll = np.array(nc_freckll.variables['pressure'][:], dtype=float) / 1000 # convert milibar to bar
+        freckll_vmrs = np.array(nc_freckll.variables['vmrs'][freckll_time_index, :, :], dtype=float)
+        freckll_species = decode_species(nc_freckll.variables['species_formula'][:])
+        nc_freckll.close()
 
-    freckll_idx = {}
-    for i, m in enumerate(freckll_species):
-        if m not in freckll_idx:
-            freckll_idx[m] = i
+        freckll_idx = {}
+        for i, m in enumerate(freckll_species):
+            if m not in freckll_idx:
+                freckll_idx[m] = i
+
+    # read Photochem
+    if photochem_file is not None:
+        rename = {'HS': 'SH', 'OCS': 'COS', 'O1D': 'O_1', '1CH2': 'CH2_1', 'N2D': 'N_2D', 'NNH': 'N2H'}
+        with open(photochem_file, 'r') as fh:
+            pc_columns = fh.readline().lstrip('#').split()
+        pc_arr = np.loadtxt(photochem_file)
+        p_photochem = pc_arr[:, pc_columns.index('pressure[bar]')]
+        for j, name in enumerate(pc_columns):
+            if name in ('pressure[bar]', 'temperature[K]', 'Kzz[cm2/s]') or name.endswith('aer'):
+                continue
+            photochem_abundances[rename.get(name, name)] = pc_arr[:, j] 
 
     # plotting the models
     fig, ax = plt.subplots(figsize = (10, 8 ))
@@ -169,6 +227,8 @@ def plot_abundances(atmo_file, vulcan_file, pact_file, freckll_file, tit = 'HD 2
         # FRECKLL USES A DIFFERENT NAME FOR NH3 (H3N)
         elif mol == 'NH3' and 'H3N' in freckll_idx:
             ax.plot(freckll_vmrs[freckll_idx['H3N'], :], p_freckll, linewidth=linewidth, linestyle=':', color=c)
+        if mol in photochem_abundances:
+            ax.plot(photochem_abundances[mol], p_photochem, linewidth = linewidth, linestyle = photochem_linestyle, color = c)
 
     ax.set_yscale('log')
     ax.set_xscale('log')
@@ -186,14 +246,16 @@ def plot_abundances(atmo_file, vulcan_file, pact_file, freckll_file, tit = 'HD 2
     leg1 = ax.legend(species_handles, species, loc = 'lower left', fontsize = 14, frameon = False)
     ax.add_artist(leg1)
 
-    # legend for the models
-    model_handles = [
-        Line2D([0], [0], color = 'k', linewidth = linewidth, linestyle = '-'),
-        Line2D([0], [0], color = 'k', linewidth = linewidth, linestyle = '--'),
-        Line2D([0], [0], color = 'k', linewidth = linewidth, linestyle = '-.'),
-        Line2D([0], [0], color = 'k', linewidth = linewidth, linestyle = ':'),]
-
-    ax.legend(model_handles, ['ATMO', 'VULCAN', 'PACT', 'FRECKLL'], loc = 'lower left', bbox_to_anchor = (0, 0.30), fontsize = 14, frameon = False)
+    all_models = [
+        ('ATMO', atmo_file, '-'),
+        ('VULCAN', vulcan_file, '--'),
+        ('PACT', pact_file, '-.'),
+        ('FRECKLL', freckll_file, ':'),
+        ('PHOTOCHEM', photochem_file, photochem_linestyle)
+        ]
+    model_names = [name for name, f, ls in all_models if f is not None]
+    model_handles = [Line2D([0], [0], color = 'k', linewidth = linewidth, linestyle = ls) for name, f, ls in all_models if f is not None]
+    ax.legend(model_handles, model_names, loc = 'lower left', bbox_to_anchor = (0, 0.37), fontsize = 14, frameon = False)
 
     plt.tight_layout()
     output = tit.replace(' ', '_') + '.png'
