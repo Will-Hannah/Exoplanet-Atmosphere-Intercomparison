@@ -1,0 +1,24 @@
+reverse-reactions: false
+
+atoms:
+- {name: H, mass: 1.00797, redox: -0.5}
+
+species:
+- name: XA
+  composition: {H:2}
+- name: XB
+  composition: {H:2}
+- name: XC
+  composition: {H:2}
+- name: XD
+  composition: {H:2}
+
+reactions:
+- equation: XA => XB
+  rate-constant: {A: 2, b: 0, Ea: 0}
+- equation: XB => XA
+  rate-constant: {A: 1, b: 0, Ea: 0}
+- equation: XA => XC
+  rate-constant: {A: 1, b: 0, Ea: 0}
+- equation: XB => XD
+  rate-constant: {A: 1, b: 0, Ea: 0}
