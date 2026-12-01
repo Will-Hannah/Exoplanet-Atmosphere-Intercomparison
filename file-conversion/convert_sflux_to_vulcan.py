@@ -1,13 +1,16 @@
+"""
+This script converts a UV stellar flux file from photon flux units used in ATMO to energy flux units used in VULCAN. 
+The input file is expected to be in NetCDF format with variables Wavelength (in nm) and Hnu (photon flux in photons/cm^2/s/nm/steradian). 
+The output is a text file with two columns: wavelength (nm) and energy flux (ergs/cm^2/s/nm).
+
+This script is run from the command line as:
+python sflux_atmo_to_vulcan.py input.ncdf output.txt
+
+"""
+
 import sys
 import numpy as np
 from netCDF4 import Dataset
-
-# This script converts a UV stellar flux file from photon flux units used in ATMO to energy flux units used in VULCAN. 
-# The input file is expected to be in NetCDF format with variables Wavelength (in nm) and Hnu (photon flux in photons/cm^2/s/nm/steradian). 
-# The output is a text file with two columns: wavelength (nm) and energy flux (ergs/cm^2/s/nm).
-
-# This script is run from the command line as:
-# python sflux_atmo_to_vulcan.py input.ncdf output.txt
 
 input_file  = sys.argv[1]
 output_file = sys.argv[2]
@@ -33,8 +36,8 @@ wavelength_cm = wavelength_nm * 1e-7
 energy_per_photon = h * c / wavelength_cm
 energy_flux = photon_flux * energy_per_photon
 
-# convert per cm to per nm
-energy_flux_per_nm = energy_flux * 1e-7
+# IGNORE THIS STEP
+energy_flux_per_nm = energy_flux
 
 # IGNORE THIS CODE
 #scale_factor = ((orbital_radius * au)/(r_star * r_sun))**2
