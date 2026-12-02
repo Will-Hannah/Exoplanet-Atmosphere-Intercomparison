@@ -1,0 +1,61 @@
+ H2O        HV                                          H          OH                                          1    1.00d0
+ H2O        HV                                          H2         O_1                                         2    1.00d0
+ H2O        HV                                          H          H          O                                3    1.00d0
+ CH4        HV                                          CH3        H                                           1    1.00d0
+ CH4        HV                                          CH2_1      H2                                          2    1.00d0
+ CH4        HV                                          CH2_1      H          H                                3    1.00d0
+ CH4        HV                                          CH         H2         H                                4    1.00d0
+ CH3        HV                                          CH         H2                                          1    1.00d0
+ CH3        HV                                          CH2_1      H                                           2    1.00d0
+ CO         HV                                          C          O                                           1    1.00d0
+ H2         HV                                          H          H                                           1    1.00d0
+ C2H2       HV                                          C2H        H                                           1    1.00d0
+ CO2        HV                                          CO         O                                           1    1.00d0
+ CO2        HV                                          CO         O_1                                         2    1.00d0
+ C2H4       HV                                          C2H2       H2                                          1    1.00d0
+ C2H4       HV                                          C2H2       H          H                                2    1.00d0
+ C2H4       HV                                          C2H3       H                                           3    1.00d0
+ C2H6       HV                                          C2H4       H2                                          1    1.00d0
+ C2H6       HV                                          C2H4       H          H                                2    1.00d0
+ C2H6       HV                                          C2H2       H2         H2                               3    1.00d0
+ C2H6       HV                                          CH4        CH2_1                                       4    1.00d0
+ C2H6       HV                                          CH3        CH3                                         5    1.00d0
+ OH         HV                                          H          O                                           1    1.00d0
+ HCO        HV                                          H          CO                                          1    1.00d0
+ H2CO       HV                                          H2         CO                                          1    1.00d0
+ H2CO       HV                                          H          HCO                                         2    1.00d0
+ CH3OH      HV                                          CH3        OH                                          1    1.00d0
+ CH3OH      HV                                          H2CO       H2                                          2    1.00d0
+ CH3OH      HV                                          CH3O       H                                           3    1.00d0
+ CH3CHO     HV                                          CH4        CO                                          1    1.00d0
+ CH3CHO     HV                                          CH3        HCO                                         2    1.00d0
+ N2         HV                                          N          N                                           1    1.00d0
+ NH3        HV                                          NH2        H                                           1    1.00d0
+ NH3        HV                                          NH         H          H                                2    1.00d0
+ HCN        HV                                          H          CN                                          1    1.00d0
+ NO         HV                                          N          O                                           1    1.00d0
+ NO2        HV                                          NO         O                                           1    1.00d0
+ N2H4       HV                                          N2H3       H                                           1    1.00d0
+ HNCO       HV                                          NH         CO                                          1    1.00d0
+ HNCO       HV                                          H          NCO                                         2    1.00d0
+ HNO2       HV                                          NO         OH                                          1    1.00d0
+ HO2        HV                                          O          OH                                          1    1.00d0
+ SO         HV                                          S          O                                           1    1.00d0
+ SO2        HV                                          SO         O                                           1    1.00d0
+ SO2        HV                                          S          O2                                          2    1.00d0
+ SH         HV                                          H          S                                           1    1.00d0
+ H2S        HV                                          SH         H                                           1    1.00d0
+ S2         HV                                          S          S                                           1    1.00d0
+ COS        HV                                          CO         S                                           1    1.00d0
+ CS         HV                                          C          S                                           1    1.00d0
+ CS2        HV                                          CS         S                                           1    1.00d0
+ O2         HV                                          O          O                                           1    1.00d0
+ O2         HV                                          O          O_1                                         2    1.00d0
+ C4H2       HV                                          C2H2       C2                                          1    1.00d0
+ CH2        HV                                          CH         H                                           1    1.00d0
+ C6H6       HV                                          C6H5       H                                           1    1.00d0
+ C6H6       HV                                          C3H3       C3H3                                        2    1.00d0
+ CH3SH      HV                                          CH3S       H                                           1    1.00d0
+ CH3SH      HV                                          CH3        SH                                          2    1.00d0
+ S4         HV                                          S2         S2                                          1    1.00d0
+ H2CS       HV                                          H2         CS                                          1    1.00d0
