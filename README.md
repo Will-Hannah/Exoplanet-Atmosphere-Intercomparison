@@ -2,25 +2,76 @@
 
 *Will Hannah · MPhys project · Supervised by Dr. Éric Hébrard, University of Exeter*
 
-The study of exoplanet atmospheres relies heavily on modelling to interpret
-spectra obtained from observations. However, models from the literature often
-use different assumptions and chemical networks, leading to discrepancies in
-predicted atmospheric structure and composition. The aim of this project is to
-perform an intercomparison study between one-dimensional atmospheric models,
-including the radiative-convective model ATMO, the chemical kinetics code
-VULCAN, and other models from the literature.
+This project aims to compare ATMO with other one-dimensional atmospheric models to identify the physical assumptions causing differences in predicted exoplanet atmospheres and spectra.
 
-As part of the project, I am working with the **ATMO** and **VULCAN** models.
-The initial focus is on bringing the underlying physics of the models into
-agreement, before investigating whether differences in chemistry and
-chemical kinetics account for remaining discrepancies in their atmospheric
-structures and spectra.
+I have been primarily working with the ATMO, VULCAN, and Photochem models whilst my project partner has been using the PACT and FRECKLL models. This gives us 5 models in total to compare.
 
-This repository contains the model inputs, conversion scripts, analysis
-scripts and results used in the intercomparison.
+Initially we were modelling the exoplanets HD 209458 b and WASP-39 b, using ATMO, VULCAN, FRECKLL, and PACT.
 
-I have also started work with the PHOTOCHEM model (yet to be added to this repository)
+In May/June 2026, we began converging the model inputs including:
 
+	- Pressure-Temperature profiles
+	- Initial element abundances
+	- planetary and stellar parameters
+	- Began  taking a look at stellar spectra
+
+With the aim to ensure the differences between models chemical kinetics and spectra come from the models themselves rather than their inputs.
+
+This term, we have started converging the chemical networks, thermodynamic data, and Photochemistry across all models (as well as adding a new model to the study Photochem). 
+
+We have also been reproducing tests from the ISSI group's previous unfinished model intercomparison study. These tests give us a systematic way of investigating the models.
+
+So far, we have been modelling the exoplanets WASP-39 b and HD 189733 b
+
+## Model Intercomparison Tests
+
+## Test 2 & 3 (HD 189733 b only)
+
+In both tests each model has the same:
+
+	- Chemical network
+	- Thermochemical data (NASA9)
+	- Eddy diffusion coefficient 
+	- No photochemistry
+	- pressure-temperature profile
+
+Test 2: Pressure-Temperature profile without a temperature inversion
+
+Test 3: Pressure-Temperature profile with a temperature inversion
+
+## Test 4 (Box model)
+
+A 0D “box model” experiment that focuses purely on solving the chemical system from some specified initial conditions towards steady-state at a single pressure-temperature point.
+
+This test removes any kind of vertical mixing. Testing the calculation of the reaction rate constants for a chemical network and the solution of the continuity equations.
+
+## Test 5 (Simplified Box model)
+
+ 0D “box model” experiment, similar to Test 4 but using a highly simplified chemical network for which an analytical solution can be derived. 
+
+The analytical solution is based on Heng (2017, section 6.3.2)
+
+This test is for the same purpose of test 4 but the analytical solution provides a benchmark for the models to be compared to.
+
+## Test 6 (Photochemistry)
+
+Test 6 has the same set up as Test 2, using the same P-T profile without a temperature inversion.
+
+However, Photochemistry is now included using converged photolysis reactions, Quantum yields, and Cross sections. 
+
+This test uses the same:
+
+	- Pressure-Temperature profile for each exoplanet
+	- Chemical network
+	- Thermochemical data
+	- Photolysis reactions
+	- Converged Quantum yields and cross sections
+	- Only eddy diffusion is enabled (no molecular diffusion) 
+	- Stellar spectra, for each exoplanet.
+
+## Future work
+
+Once we've completed the remaining tests, we can create synthetic spectra using the converged models to see how the differences in how each model is coded can lead to biases in these predicted spectra and how they might influence our interpretation of observed spectra.
 ## Repository Structure
 
 ```
@@ -28,108 +79,59 @@ I have also started work with the PHOTOCHEM model (yet to be added to this repos
 ├── ATMO
 │   ├── hd-189b
 │   │   ├── output
-│   │   │   ├── hd189b_chem_eq_test3.ncdf
-│   │   │   ├── hd189b_chem_eq_tests1_2_6.ncdf
-│   │   │   ├── hd189b_chem_neq_test3.ncdf
-│   │   │   └── hd189b_chem_neq_tests_1_2_6.ncdf
-│   │   ├── tsai2025
-│   │   │   ├── chem_tsai2025.ncdf
-│   │   │   ├── chem_tsai2025.txt
-│   │   │   ├── coeff9_NASA_sc.dat
-│   │   │   ├── network_param.dat
-│   │   │   ├── reactions_1.dat
-│   │   │   ├── reactions_2.dat
-│   │   │   ├── reactions_3.dat
-│   │   │   ├── reactions_4.dat
-│   │   │   ├── reactions_5.dat
-│   │   │   └── reactions_6.dat
 │   │   ├── atmo.x
 │   │   ├── hd189b.in
 │   │   ├── tp_test3.ncdf
 │   │   └── tp_tests1_2_6.ncdf
 │   ├── hd-209b
 │   │   ├── output
-│   │   │   ├── chem_hd209b_pt_eq.ncdf
-│   │   │   ├── hd209b_chem_eq.ncdf
-│   │   │   ├── hd209b_chem_neq.ncdf
-│   │   │   └── hd209b_pt_eq.ncdf
-│   │   ├── tsai2025
-│   │   │   ├── chem_tsai2025.ncdf
-│   │   │   ├── chem_tsai2025.txt
-│   │   │   ├── coeff9_NASA_sc.dat
-│   │   │   ├── network_param.dat
-│   │   │   ├── reactions_1.dat
-│   │   │   ├── reactions_2.dat
-│   │   │   ├── reactions_3.dat
-│   │   │   ├── reactions_4.dat
-│   │   │   ├── reactions_5.dat
-│   │   │   └── reactions_6.dat
 │   │   ├── atmo.x
 │   │   ├── chem_dummy.ncdf
 │   │   ├── HD209.ncdf
 │   │   ├── hd209b_pt_eq.in
 │   │   └── hd209b.in
+│   ├── tsai2025
+│   │   ├── chem_tsai2025.ncdf
+│   │   ├── chem_tsai2025.txt
+│   │   ├── coeff9_NASA_sc.dat
+│   │   ├── network_param.dat
+│   │   ├── reactions_1.dat
+│   │   ├── reactions_2.dat
+│   │   ├── reactions_3.dat
+│   │   ├── reactions_4.dat
+│   │   ├── reactions_5.dat
+│   │   └── reactions_6.dat
 │   ├── wasp-39b
 │   │   ├── output
-│   │   │   ├── chem_wasp39b_pt_eq.ncdf
-│   │   │   ├── wasp39b_chem_eq.ncdf
-│   │   │   ├── wasp39b_chem_neq.ncdf
-│   │   │   └── wasp39b_pt_eq.ncdf
-│   │   ├── tsai2025
-│   │   │   ├── chem_tsai2025.ncdf
-│   │   │   ├── chem_tsai2025.txt
-│   │   │   ├── coeff9_NASA_sc.dat
-│   │   │   ├── network_param.dat
-│   │   │   ├── reactions_1.dat
-│   │   │   ├── reactions_2.dat
-│   │   │   ├── reactions_3.dat
-│   │   │   ├── reactions_4.dat
-│   │   │   ├── reactions_5.dat
-│   │   │   └── reactions_6.dat
 │   │   ├── atmo.x
 │   │   ├── chem_dummy.ncdf
 │   │   ├── WASP39.ncdf
 │   │   ├── wasp39b_pt_eq.in
 │   │   └── wasp39b.in
 │   └── read_atmo.py
+├── compare_all_models
+│   └── read_all.py
 ├── file-conversion
 │   ├── atmo_to_vulcan_pt.py
 │   ├── bt-settl_convert_to_atmo.py
+│   ├── combine_nasa9.py
+│   ├── convert_sflux_to_vulcan.py
 │   ├── h5_to_ncdf.py
-│   ├── photon_to_energy_flux.py
-│   └── sflux_atmo_to_vulcan.py
-├── model-comparison
-│   ├── read_all.py
-│   ├── read_atmo_vulcan_pact.py
-│   └── read_atmo_vulcan.py
+│   └── photon_to_energy_flux.py
 ├── Photochem
 │   ├── hd-189b
 │   │   ├── output_tp_test3
-│   │   │   ├── fig1_PT_Kzz.png
-│   │   │   ├── fig2_sulfur.png
-│   │   │   ├── fig3_main_species.png
-│   │   │   ├── results.txt
-│   │   │   └── stellar_flux.txt
 │   │   ├── output_tp_tests1_2_6
-│   │   │   ├── fig1_PT_Kzz.png
-│   │   │   ├── fig2_sulfur.png
-│   │   │   ├── fig3_main_species.png
-│   │   │   ├── results.txt
-│   │   │   └── stellar_flux.txt
 │   │   ├── run_hd189b.py
 │   │   ├── tp_test3.txt
 │   │   └── tp_tests1_2_6.txt
 │   ├── wasp-39b
 │   │   ├── output
-│   │   │   ├── fig1_PT_Kzz.png
-│   │   │   ├── fig2_sulfur.png
-│   │   │   ├── fig3_main_species.png
-│   │   │   ├── results.txt
-│   │   │   └── stellar_flux.txt
 │   │   ├── run_wasp39b.py
 │   │   └── wasp39b_atmo_pt_100.txt
 │   └── SNCHO_vulcan_2025.yaml
 ├── sflux
+│   ├── compare_spectra.py
 │   ├── HD189_spectra_comparison.png
 │   ├── hnu_uv_hd189.ncdf
 │   ├── hnu_uv_hd189.txt
@@ -140,108 +142,61 @@ I have also started work with the PHOTOCHEM model (yet to be added to this repos
 ├── test4
 │   ├── atmo
 │   │   ├── in_files
-│   │   │   ├── test4a.in
-│   │   │   └── test4b.in
 │   │   ├── output
-│   │   │   ├── TEST4a_atmo_chem_neq.ncdf
-│   │   │   ├── TEST4a_chem_evo.dat
-│   │   │   └── TEST4b_atmo_chem_neq.ncdf
 │   │   ├── atmo.x
-│   │   └── chem_dummy_test4.ncdf
+│   │   ├── chem_dummy_test4.ncdf
+│   │   └── make_chem_dummy.py
 │   ├── comparison_plots
 │   │   ├── 4a
-│   │   │   ├── 4a_CH4.png
-│   │   │   ├── 4a_CO.png
-│   │   │   ├── 4a_CO2.png
-│   │   │   ├── 4a_H2O.png
-│   │   │   ├── 4a_H2S.png
-│   │   │   ├── 4a_HCN.png
-│   │   │   ├── 4a_NH3.png
-│   │   │   └── 4a_S2.png
-│   │   └── 4b
-│   │       ├── 4b_CH4.png
-│   │       ├── 4b_CO.png
-│   │       ├── 4b_CO2.png
-│   │       ├── 4b_H2O.png
-│   │       ├── 4b_H2S.png
-│   │       ├── 4b_HCN.png
-│   │       ├── 4b_NH3.png
-│   │       └── 4b_S2.png
+│   │   ├── 4b
+│   │   └── plot_test4.py
+│   ├── photochem
+│   │   ├── 4a_output
+│   │   ├── 4b_output
+│   │   └── run_test4.py
 │   └── vulcan
 │       ├── cfg_files
-│       │   ├── vulcan_cfg_box_test4a.py
-│       │   └── vulcan_cfg_box_test4b.py
 │       └── output
-│           ├── plots
-│           │   ├── TEST4a_vulcan.png
-│           │   └── TEST4b_vulcan.png
-│           ├── test4a_SNCHO.vul
-│           └── test4b_SNCHO.vul
 ├── test5
 │   ├── atmo
 │   │   ├── chem
-│   │   │   ├── test5a
-│   │   │   │   ├── .DS_Store
-│   │   │   │   ├── coeff_NASA9_ISSI_test5.dat
-│   │   │   │   ├── network_param.dat
-│   │   │   │   └── reactions_1.dat
-│   │   │   ├── test5b
-│   │   │   │   ├── coeff_NASA9_ISSI_test5.dat
-│   │   │   │   ├── network_param.dat
-│   │   │   │   └── reactions_1.dat
-│   │   │   └── .DS_Store
 │   │   ├── in_files
-│   │   │   ├── test5a.in
-│   │   │   └── test5b.in
 │   │   ├── output
-│   │   │   ├── plots
-│   │   │   │   ├── 5a_chem_evo.png
-│   │   │   │   └── chem_evo_5b.png
-│   │   │   ├── 5a_chem_evo.dat
-│   │   │   ├── 5b_chem_evo.dat
-│   │   │   ├── chem_test5a.ncdf
-│   │   │   └── chem_test5b.ncdf
 │   │   ├── atmo.x
 │   │   └── chem_dummy_test5.ncdf
 │   ├── comparison_plots
+│   │   ├── plot_test5.py
 │   │   ├── test5a_comparison.png
 │   │   └── test5b_comparison.png
+│   ├── photochem
+│   │   ├── 5a_output
+│   │   ├── 5b_output
+│   │   ├── chem
+│   │   └── run_test5.py
 │   └── vulcan
 │       ├── cfg_files
-│       │   ├── vulcan_cfg_test5a.py
-│       │   └── vulcan_cfg_test5b.py
 │       ├── chem
-│       │   ├── NASA9
-│       │   │   ├── XA.txt
-│       │   │   ├── XB.txt
-│       │   │   ├── XC.txt
-│       │   │   └── XD.txt
-│       │   ├── test5a_network.txt
-│       │   └── test5b_network.txt
 │       └── output
-│           ├── plots
-│           │   ├── test5a.png
-│           │   └── test5b.png
-│           ├── test5a.vul
-│           └── test5b.vul
+├── test6
+│   ├── atmo
+│   │   ├── hd189b
+│   │   ├── tsai2025
+│   │   └── wasp-39b
+│   ├── photochem
+│   │   ├── hd189b
+│   │   ├── wasp-39b
+│   │   └── xsections
+│   └── vulcan
+│       ├── hd189b
+│       └── wasp-39b
 ├── VULCAN
 │   ├── hd-189b
 │   │   ├── atm
-│   │   │   ├── tp_test3.txt
-│   │   │   └── tp_tests1_2_6.txt
 │   │   ├── output
-│   │   │   ├── HD189_test1_2_6.png
-│   │   │   ├── HD189_test1_2_6.vul
-│   │   │   ├── HD189_test3_sulfur.png
-│   │   │   ├── HD189_test3.png
-│   │   │   └── HD189_test3.vul
 │   │   └── vulcan_cfg_HD189b.py
 │   └── wasp-39b
 │       ├── atm
-│       │   └── wasp39b_atmo_pt_100.txt
 │       ├── output
-│       │   ├── wasp39b_SNCHO1.png
-│       │   └── wasp39b_SNCHO2.png
 │       └── vulcan_cfg_WASP39b.py
 └── README.md
 ```
